@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev -p ${PORT:-3000} -H 0.0.0.0",
     "build": "next build",
-    "start": "NODE_ENV=production node server.ts",
+    "start": "NODE_ENV=production tsx server.ts",
     "start:next": "next start -p ${PORT:-3000} -H 0.0.0.0",
     "lint": "eslint .",
     "db:push": "prisma db push",
