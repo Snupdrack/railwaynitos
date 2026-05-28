@@ -44,6 +44,6 @@ if [ "$SEED_NEEDED" = "2" ]; then
   npx tsx prisma/seed.ts
 fi
 
-# Iniciar el servidor (custom server con Socket.io integrado)
+# Iniciar el servidor (custom server con Socket.io integrado) utilizando tsx
 echo "Iniciando servidor en 0.0.0.0:\${PORT:-3000}..."
-exec node server.ts
+exec npx tsx server.ts
