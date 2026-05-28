@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// BUSINESS CONFIGURATION
+// ============================================
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String   @default("Nito's Pizza")
+  slug        String   @unique @default("nitos-pizza")
+  description String?
+  phone       String?
+  whatsapp    String?
+  address     String?
+  logoUrl     String?
+  primaryColor String  @default("#FE4F04")
+  currency    String   @default("MXN")
+  taxRate     Float    @default(0.16)
+  openHours   String?
+  socialLinks String?  // JSON string for social media links
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// PRODUCT CATALOG
+// ============================================
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  emoji       String    @default("🍽️")
+  description String?
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  price       Float
+  description String?
+  emoji       String   @default("🍕")
+  featured    Boolean  @default(false)
+  available   Boolean  @default(true)
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orderItems  OrderItem[]
+}
+
+// ============================================
+// ORDERS & POS
+// ============================================
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   Int         @unique
+  customerName  String      @default("Cliente walk-in")
+  customerPhone String?
+  customerEmail String?
+  customerAddress String?   // For delivery orders
+
+  deliveryType  String      @default("en_local") // en_local, para_llevar, domicilio
+  paymentMethod String      @default("efectivo")  // efectivo, tarjeta, transferencia
+
+  notes         String?     // Special instructions from customer
+  subtotal      Float
+  tax           Float
+  discount      Float       @default(0)
+  total         Float
+
+  status        String      @default("pendiente") // pendiente, preparando, listo, entregado, cancelado
+
+  source        String      @default("pos") // pos, menu_web, whatsapp
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  completedAt   DateTime?
+
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+  total     Float
+  notes     String?  // Item-specific notes
+}
+
+// ============================================
+// USER / AUTH
+// ============================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String   // hashed
+  role      String   @default("admin") // admin, cashier, viewer
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// ANALYTICS / DAILY SNAPSHOT
+// ============================================
+
+model DailySummary {
+  id            String   @id @default(cuid())
+  date          String   @unique // YYYY-MM-DD format
+  totalOrders   Int      @default(0)
+  totalRevenue  Float    @default(0)
+  avgTicket     Float    @default(0)
+  cancelledOrders Int    @default(0)
+  topProduct    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
